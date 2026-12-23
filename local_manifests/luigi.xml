@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <project path="device/realme/luigi" name="LineageOS/android_device_realme_luigi" revision="lineage-21" />
+  <project path="device/realme/sm6375-common" name="LineageOS/android_device_realme_sm6375-common" revision="lineage-21" />
+  <project path="kernel/realme/sm6375" name="LineageOS/android_kernel_realme_sm6375" revision="lineage-21" />
+  <project path="hardware/oplus" name="LineageOS/android_hardware_oplus" revision="lineage-21" />
+  <project path="vendor/realme/luigi" name="TheMuppets/proprietary_vendor_realme_luigi" revision="lineage-21" />
+  <project path="vendor/realme/sm6375-common" name="TheMuppets/proprietary_vendor_realme_sm6375-common" revision="lineage-21" />
+</manifest>
