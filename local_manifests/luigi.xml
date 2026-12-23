@@ -6,4 +6,7 @@
   <project path="hardware/oplus" name="LineageOS/android_hardware_oplus" revision="lineage-21" />
   <project path="vendor/realme/luigi" name="TheMuppets/proprietary_vendor_realme_luigi" revision="lineage-21" />
   <project path="vendor/realme/sm6375-common" name="TheMuppets/proprietary_vendor_realme_sm6375-common" revision="lineage-21" />
+  <project path="rpm/" name="hemanthh29/droid-hal-luigi" revision="master" />
+  <project path="hybris/droid-configs" name="hemanthh29/droid-config-luigi" revision="master" />
+  <project path="hybris/droid-hal-version-luigi" name="hemanthh29/droid-hal-version-luigi" revision="master" />
 </manifest>
