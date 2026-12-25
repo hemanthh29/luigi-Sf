@@ -37,9 +37,6 @@ for arg in "$@"; do
 done
 
 [ -f "$ROOTFS_TAR" ] || { echo "Missing rootfs tarball: $ROOTFS_TAR" >&2; exit 1; }
-if [ "$ROOTFS_ONLY" -eq 0 ]; then
-    [ -f "$BOOT_IMG" ] || { echo "Missing boot image: $BOOT_IMG" >&2; exit 1; }
-fi
 
 echo "WARNING: This will WIPE $USERDATA_DEV and create LVM volumes sailfish/root (${ROOT_SIZE_MB}M) and sailfish/home (remaining)."
 if [ "$YES_WIPE" -ne 1 ]; then
@@ -51,9 +48,15 @@ if [ "$YES_WIPE" -ne 1 ]; then
 fi
 
 if [ "$ROOTFS_ONLY" -eq 0 ]; then
-    echo "[1/4] Flashing $BOOT_IMG to active boot slot..."
-    fastboot flash boot "$BOOT_IMG"
-    fastboot reboot
+    if [ -f "$BOOT_IMG" ]; then
+        echo "[1/4] Flashing $BOOT_IMG to active boot slot..."
+        fastboot flash boot "$BOOT_IMG"
+        fastboot reboot
+    else
+        echo "[1/4] $BOOT_IMG not found — please flash hybris-boot.img manually first:"
+        echo "      fastboot flash boot hybris-boot.img && fastboot reboot"
+        read -r -p "Press Enter once you have flashed hybris-boot.img and entered the debug shell ($PHONE_IP:23)..." _
+    fi
     echo "Waiting for phone to enter hybris-boot debug shell ($PHONE_IP:23)..."
     echo "If it boots normally, reboot to debug shell (touch /init_enter_debug && reboot) and re-run with --rootfs-only."
 fi
