@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Automates Step 4 (LVM setup + rootfs extraction) for Realme 10 Pro 5G (luigi)
-# via hybris-boot's pre-switch_root debug shell (192.168.2.15:23).
+# Fully automated LVM + rootfs installer for Realme 10 Pro 5G (luigi).
+# Connects to hybris-boot's pre-switch_root debug shell (192.168.2.15:23),
+# which opens automatically on first boot after flashing hybris-boot.img
+# when no Sailfish LVM rootfs exists yet.
 #
 # Usage:
 #   ./install-sailfish-luigi.sh <sfe-luigi-5.1.0.11.tar.bz2> [kmods.tar]
@@ -29,14 +31,64 @@ fi
 echo "=== Sailfish OS LVM Installer for Realme 10 Pro 5G (luigi) ==="
 echo "Rootfs : $TARBALL"
 echo "Kmods  : ${KMODS_TAR:-<none>}"
-echo "Phone  : ${PHONE_IP}:${PHONE_PORT}"
-echo "Host   : ${HOST_IP}:${HTTP_PORT}"
 echo ""
 read -r -p "WARNING: This WIPES /dev/sda15 (userdata) on the phone. Continue? [y/N] " CONFIRM
 if [[ ! "$CONFIRM" =~ ^[Yy]$ ]]; then
   echo "Aborted."
   exit 0
 fi
+
+# 1. Detect host USB RNDIS IP (auto-assign 192.168.2.20/24 if needed and possible)
+detect_host_ip() {
+  ip -4 -o addr show 2>/dev/null | awk '/192\.168\.2\./ { split($4, a, "/"); print a[1]; exit }'
+}
+
+if [[ -z "$(detect_host_ip || true)" ]]; then
+  USB_IFACE="$(ip -o link show 2>/dev/null | awk -F': ' '/enx|usb|rndis/ { print $2; exit }')"
+  if [[ -n "$USB_IFACE" ]]; then
+    echo "[host] Found USB interface '$USB_IFACE' without 192.168.2.x IP."
+    if [[ "$EUID" -eq 0 ]]; then
+      ip addr add "${HOST_IP}/24" dev "$USB_IFACE" 2>/dev/null || true
+      ip link set "$USB_IFACE" up 2>/dev/null || true
+    else
+      echo "[host] Waiting for 192.168.2.x IP on '$USB_IFACE' (or run: sudo ip addr add ${HOST_IP}/24 dev ${USB_IFACE} && sudo ip link set ${USB_IFACE} up)..."
+    fi
+  else
+    echo "[host] Waiting for phone USB network interface (connect phone via USB after flashing hybris-boot.img)..."
+  fi
+fi
+
+# 2. Wait for host 192.168.2.x IP and phone debug shell (192.168.2.15:23)
+echo "[wait] Waiting for phone debug shell at ${PHONE_IP}:${PHONE_PORT} ..."
+WAIT_SECS=0
+while true; do
+  FOUND_IP="$(detect_host_ip || true)"
+  if [[ -n "$FOUND_IP" ]]; then
+    HOST_IP="$FOUND_IP"
+    if python3 - "$PHONE_IP" "$PHONE_PORT" <<'PYCHK'
+import socket, sys
+s = socket.socket()
+s.settimeout(1.5)
+try:
+    s.connect((sys.argv[1], int(sys.argv[2])))
+    s.close()
+    sys.exit(0)
+except OSError:
+    sys.exit(1)
+PYCHK
+    then
+      echo "[ok] Connected to host=${HOST_IP}, phone=${PHONE_IP}:${PHONE_PORT}"
+      break
+    fi
+  fi
+  sleep 2
+  WAIT_SECS=$((WAIT_SECS + 2))
+  if (( WAIT_SECS >= 180 )); then
+    echo "[error] Timed out waiting for ${PHONE_IP}:${PHONE_PORT}." >&2
+    echo "        Make sure hybris-boot.img is flashed, phone is booted via USB, and host has a 192.168.2.x IP." >&2
+    exit 1
+  fi
+done
 
 python3 - "$TARBALL" "$KMODS_TAR" "$PHONE_IP" "$PHONE_PORT" "$HOST_IP" "$HTTP_PORT" "$ROOT_SIZE" "$KVER" <<'PYEOF'
 import functools
@@ -67,7 +119,6 @@ try:
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     print(f"[host] Serving files on http://{host_ip}:{http_port}/", flush=True)
 
-    print(f"[phone] Connecting to {phone_ip}:{phone_port} ...", flush=True)
     s = socket.socket()
     s.settimeout(10)
     s.connect((phone_ip, phone_port))
@@ -126,7 +177,6 @@ try:
             break
         buf += chunk
         print(chunk.decode("utf-8", "replace"), end="", flush=True)
-        # Wait for the executed marker (after the echoed command line)
         if b"\r\n__INSTALL_OK__\r\n" in buf or b"\n__INSTALL_OK__\n" in buf:
             break
 
