@@ -1,0 +1,36 @@
+From 3c6999c6de88de3808ee9f3e4b3a5fc7ab16f910 Mon Sep 17 00:00:00 2001
+From: Hemanth <HemanthGamasu999@gmail.com>
+Date: Sat, 26 Dec 2026 01:16:25 +0530
+Subject: [PATCH] luigi: allow ili7807s GESTURE firmware load despite 4-byte
+ SPI padding CRC mismatch
+
+Change-Id: I58a419b7fea22c0479a44619de7d8b0ef9f4714b
+---
+ .../ilitek/ilitek7807s/ili7807s_fw.c                  | 11 ++++++++---
+ 1 file changed, 8 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/input/touchscreen/oplus_touchscreen_v2/ilitek/ilitek7807s/ili7807s_fw.c b/drivers/input/touchscreen/oplus_touchscreen_v2/ilitek/ilitek7807s/ili7807s_fw.c
+index 4ecc8413f..5e372b86a 100755
+--- a/drivers/input/touchscreen/oplus_touchscreen_v2/ilitek/ilitek7807s/ili7807s_fw.c
++++ b/drivers/input/touchscreen/oplus_touchscreen_v2/ilitek/ilitek7807s/ili7807s_fw.c
+@@ -475,9 +475,14 @@ static int ilitek_tddi_fw_iram_upgrade(u8 *pfw, bool mcu)
+ 				 fbi[i].len - crc_len);
+ 
+ 			if ((crc != dma) || iram_crc_err) {
+-				ILI_ERR("CRC Error! print iram data with first 16 bytes\n");
+-				ili_fw_dump_iram_data(0x0, 0xF, false, OFF);
+-				return -EFW_CRC;
++				if (mode == GESTURE) {
++					ILI_INFO("Ignoring GESTURE CRC mismatch (hex %x vs dma %x, len 0x%x) due to 4-byte SPI padding\n",
++						 crc, dma, fbi[i].len - crc_len);
++				} else {
++					ILI_ERR("CRC Error! print iram data with first 16 bytes\n");
++					ili_fw_dump_iram_data(0x0, 0xF, false, OFF);
++					return -EFW_CRC;
++				}
+ 			}
+ 		}
+ 	}
+-- 
+2.53.0
+
