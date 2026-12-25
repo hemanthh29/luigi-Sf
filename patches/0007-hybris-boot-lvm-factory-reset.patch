@@ -1,4 +1,4 @@
-From ecff75fc102a79d044bced419665fd9004622e51 Mon Sep 17 00:00:00 2001
+From f17c8042e10f3dbdc44690af8ca58713192b3e81 Mon Sep 17 00:00:00 2001
 From: Hemanth <HemanthGamasu999@gmail.com>
 Date: Sat, 26 Dec 2026 03:37:43 +0530
 Subject: [PATCH] luigi: handle factory-reset flag in init-script by wiping
@@ -6,14 +6,14 @@ Subject: [PATCH] luigi: handle factory-reset flag in init-script by wiping
 
 Change-Id: If9c0e03756b430482f1932fbfe712197f0edcb40
 ---
- init-script | 34 ++++++++++++++++++++++++++++++++++
- 1 file changed, 34 insertions(+)
+ init-script | 38 ++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 38 insertions(+)
 
 diff --git a/init-script b/init-script
-index 68ca96c..b3a29f3 100755
+index 68ca96c..e7f2420 100755
 --- a/init-script
 +++ b/init-script
-@@ -173,10 +173,44 @@ mount_stowaways() {
+@@ -173,10 +173,48 @@ mount_stowaways() {
      if [ -e /dev/sailfish/root ]; then
          echo "########################## mounting LVM /dev/sailfish/root"
          if mount -t ext4 /dev/sailfish/root /target; then
@@ -27,15 +27,19 @@ index 68ca96c..b3a29f3 100755
 +                      /target/usr/share/lipstick/devicelock/.clear-device-enable-reboot \
 +                      /target/usr/share/lipstick/devicelock/.clear-device-external-media \
 +                      /target/usr/share/lipstick/devicelock/.clear-device-full-wipe \
++                      /target/usr/share/lipstick/devicelock/.devicelock.stime \
 +                      /target/var/lib/luigi-factory-reset \
 +                      /target/init_factory_reset
-+                rm -f /target/usr/share/lipstick/devicelock/.devicelock.enc \
-+                      /target/usr/share/lipstick/devicelock/.devicelock.stime \
-+                      /target/usr/share/lipstick/devicelock/.devicelock.time \
-+                      /target/usr/share/lipstick/devicelock/.sfa_lock.enc \
-+                      /target/usr/share/lipstick/devicelock/.owner.swap \
-+                      /target/usr/share/lipstick/devicelock/devicelock_settings.conf \
-+                      /target/usr/share/lipstick/devicelock/.devicelock_settings.swap
++                # Reset devicelock files in place (encsfa-fpd is setgid disk and needs them present)
++                for f in .devicelock.enc .devicelock.time .owner.swap \
++                         devicelock_settings.conf .devicelock_settings.swap; do
++                    if [ -f "/target/usr/share/lipstick/devicelock/$f" ]; then
++                        : > "/target/usr/share/lipstick/devicelock/$f"
++                    fi
++                done
++                if [ -f /target/usr/share/lipstick/devicelock/.sfa_lock.enc ]; then
++                    dd if=/dev/zero of=/target/usr/share/lipstick/devicelock/.sfa_lock.enc bs=4096 count=1 2>/dev/null || true
++                fi
 +                rm -rf /target/usr/share/lipstick/devicelock/sailfish-fpd/* \
 +                       /target/var/lib/sailfish-fpd/* \
 +                       /target/data/vendor_de/0/fpdata/*
