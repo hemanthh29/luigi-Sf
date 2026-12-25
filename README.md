@@ -31,3 +31,12 @@ Hardware adaptation files, local manifest, and patches for porting **Sailfish OS
 
 ## Known Upstream Limitation
 - Native Sailfish Camera **video recording** fails on Android 14 (LineageOS 21) bases because `droidmedia` uses legacy Camera1 API (`kMetadataBufferTypeANWBuffer` rejected by `c2.qti.avc.encoder`). Preview and still photos work; an Android Camera2 app (e.g. Open Camera) under Waydroid/AppSupport is the current workaround.
+
+## Quick Install (for users)
+1. Unlock the bootloader and flash a matching **LineageOS 21 (Android 14 `ap2a`)** base (required if coming from a newer Android version such as LineageOS 24).
+2. Flash `hybris-boot.img` to the active boot slot (`fastboot flash boot_b hybris-boot.img && fastboot reboot`).
+3. Boot into `hybris-boot`'s pre-`switch_root` debug shell over USB (`192.168.2.15:23`), then run:
+   ```bash
+   ./install-sailfish-luigi.sh sfe-luigi-5.1.0.11.tar.bz2 [kmods_5.4.280-qgki-g3c6999c6de88.tar]
+   ```
+   The script handles LVM partitioning (`/dev/sda15` → `sailfish` VG with `4G` `root` and remaining `home`), formatting, streaming/extracting the rootfs (and optional kernel modules), cleanup, and reboot automatically.
