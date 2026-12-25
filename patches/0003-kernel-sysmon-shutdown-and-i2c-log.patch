@@ -1,0 +1,138 @@
+From 5e3dbbeb683b3b9c848cb30f6717cab607373ae0 Mon Sep 17 00:00:00 2001
+From: Hemanth <HemanthGamasu999@gmail.com>
+Date: Fri, 25 Dec 2026 21:11:32 +0530
+Subject: [PATCH] luigi: reduce sysmon shutdown ack timeout and demote geni i2c
+ log spam
+
+Change-Id: I8b8995d3b9b4323521b5a05f8240e6679994125d
+---
+ arch/arm64/configs/vendor/holi-qgki_defconfig | 39 ++++++++++++++++---
+ drivers/i2c/busses/i2c-msm-geni.c             |  2 +-
+ drivers/soc/qcom/sysmon-qmi.c                 |  2 +-
+ 3 files changed, 36 insertions(+), 7 deletions(-)
+
+diff --git a/arch/arm64/configs/vendor/holi-qgki_defconfig b/arch/arm64/configs/vendor/holi-qgki_defconfig
+index 76c29f219..c69cb6e1b 100644
+--- a/arch/arm64/configs/vendor/holi-qgki_defconfig
++++ b/arch/arm64/configs/vendor/holi-qgki_defconfig
+@@ -15,6 +15,7 @@ CONFIG_RCU_FAST_NO_HZ=y
+ CONFIG_RCU_NOCB_CPU=y
+ CONFIG_IKCONFIG=y
+ CONFIG_IKCONFIG_PROC=y
++CONFIG_AUTOFS4_FS=y
+ CONFIG_IKHEADERS=y
+ CONFIG_LOG_BUF_SHIFT=20
+ CONFIG_UCLAMP_TASK=y
+@@ -37,7 +38,7 @@ CONFIG_BLK_DEV_INITRD=y
+ # CONFIG_RD_XZ is not set
+ # CONFIG_RD_LZO is not set
+ # CONFIG_SYSFS_SYSCALL is not set
+-# CONFIG_FHANDLE is not set
++CONFIG_FHANDLE=y
+ CONFIG_KALLSYMS_ALL=y
+ CONFIG_BPF_SYSCALL=y
+ CONFIG_BPF_JIT_ALWAYS_ON=y
+@@ -253,6 +254,10 @@ CONFIG_BT=y
+ CONFIG_BT_RFCOMM=y
+ CONFIG_BT_RFCOMM_TTY=y
+ CONFIG_BT_HIDP=y
++CONFIG_BT_BNEP=y
++CONFIG_BT_BNEP_MC_FILTER=y
++CONFIG_BT_BNEP_PROTO_FILTER=y
++CONFIG_BT_HCIVHCI=y
+ CONFIG_BT_HCIBTSDIO=y
+ CONFIG_BT_HCIUART=y
+ CONFIG_BT_HCIUART_LL=y
+@@ -323,7 +328,7 @@ CONFIG_DM_VERITY=y
+ CONFIG_DM_VERITY_FEC=y
+ CONFIG_DM_BOW=y
+ CONFIG_NETDEVICES=y
+-CONFIG_DUMMY=y
++# CONFIG_DUMMY is not set
+ CONFIG_TUN=y
+ CONFIG_VETH=y
+ # CONFIG_ETHERNET is not set
+@@ -407,7 +412,7 @@ CONFIG_OPLUS_FINGERPRINT_JIIOV_CAPACITIVE=y
+ CONFIG_OPLUS_SECURE=y
+ CONFIG_OPLUS_SECURE_COMMON=y
+ CONFIG_OPLUS_SECURE_QCOM=y
+-# CONFIG_VT is not set
++CONFIG_VT=y
+ # CONFIG_LEGACY_PTYS is not set
+ # CONFIG_DEVMEM is not set
+ CONFIG_SERIAL_8250=y
+@@ -587,6 +592,7 @@ CONFIG_USB_CONFIGFS_UEVENT=y
+ CONFIG_USB_CONFIGFS_SERIAL=y
+ CONFIG_USB_CONFIGFS_ACM=y
+ CONFIG_USB_CONFIGFS_NCM=y
++CONFIG_USB_CONFIGFS_RNDIS=y
+ CONFIG_USB_CONFIGFS_MASS_STORAGE=y
+ CONFIG_USB_CONFIGFS_F_FS=y
+ CONFIG_USB_CONFIGFS_F_ACC=y
+@@ -892,8 +898,7 @@ CONFIG_SECURITYFS=y
+ CONFIG_SECURITY_NETWORK=y
+ CONFIG_HARDENED_USERCOPY=y
+ # CONFIG_HARDENED_USERCOPY_FALLBACK is not set
+-CONFIG_STATIC_USERMODEHELPER=y
+-CONFIG_STATIC_USERMODEHELPER_PATH=""
++# CONFIG_STATIC_USERMODEHELPER is not set
+ CONFIG_SECURITY_SELINUX=y
+ CONFIG_INIT_ON_ALLOC_DEFAULT_ON=y
+ CONFIG_CRYPTO_ADIANTUM=y
+@@ -942,3 +947,27 @@ CONFIG_CORESIGHT_HWEVENT=y
+ CONFIG_CORESIGHT_DUMMY=y
+ CONFIG_CORESIGHT_REMOTE_ETM=y
+ CONFIG_CORESIGHT_TGU=y
++
++# Sailfish OS / Mer hybris requirements
++CONFIG_SYSVIPC=y
++CONFIG_PID_NS=y
++CONFIG_USER_NS=y
++CONFIG_DEVTMPFS=y
++CONFIG_DEVTMPFS_MOUNT=y
++CONFIG_TMPFS_POSIX_ACL=y
++CONFIG_QUOTA_NETLINK_INTERFACE=y
++CONFIG_NET_L3_MASTER_DEV=y
++CONFIG_INET_AH=y
++CONFIG_INET6_AH=y
++CONFIG_INET_IPCOMP=y
++CONFIG_NF_LOG_IPV4=y
++CONFIG_NF_LOG_IPV6=y
++CONFIG_NETFILTER_XT_MATCH_MULTIPORT=y
++CONFIG_IP_NF_MATCH_RPFILTER=y
++CONFIG_L2TP_V3=y
++CONFIG_L2TP_IP=y
++CONFIG_PPPOE=y
++CONFIG_PPP_ASYNC=y
++CONFIG_PPP_SYNC_TTY=y
++CONFIG_PPP_MULTILINK=y
++CONFIG_PPP_FILTER=y
+diff --git a/drivers/i2c/busses/i2c-msm-geni.c b/drivers/i2c/busses/i2c-msm-geni.c
+index dbb29ebad..637b95370 100644
+--- a/drivers/i2c/busses/i2c-msm-geni.c
++++ b/drivers/i2c/busses/i2c-msm-geni.c
+@@ -1326,7 +1326,7 @@ static int geni_i2c_xfer(struct i2c_adapter *adap,
+ #ifdef OPLUS_FEATURE_CHG_BASIC
+ 		for (i = 0; i < num; i++) {
+ 			if (msgs[i].addr == FG_DEVICE_ADDR || msgs[i].addr == BQ25890H_DEVICE_ADDR) {
+-				GENI_SE_ERR(gi2c->ipcl, true, gi2c->dev,
++				GENI_SE_DBG(gi2c->ipcl, false, gi2c->dev,
+ 						"%s:IO lines not in good state, need i2c reset.\n", __func__);
+ 				fg_need_i2c_reset(gi2c, I2C_GPIO_RESET_DELAY_MS);
+ 				break;
+diff --git a/drivers/soc/qcom/sysmon-qmi.c b/drivers/soc/qcom/sysmon-qmi.c
+index 3913b4cfa..fb5550173 100644
+--- a/drivers/soc/qcom/sysmon-qmi.c
++++ b/drivers/soc/qcom/sysmon-qmi.c
+@@ -362,7 +362,7 @@ static inline int wait_for_shutdown_ack(struct subsys_desc *desc)
+ 		return 0;
+ 
+ 	ret = wait_for_completion_timeout(&desc->shutdown_ack,
+-						msecs_to_jiffies(10000));
++						msecs_to_jiffies(2000));
+ 	if (!ret) {
+ 		pr_err("[%s]: Timed out waiting for shutdown ack\n",
+ 				desc->name);
+-- 
+2.53.0
+
