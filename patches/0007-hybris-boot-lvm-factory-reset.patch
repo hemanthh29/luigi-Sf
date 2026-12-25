@@ -1,4 +1,4 @@
-From 4b8f277eb48a12a0201a8790b2c63fef741d94e1 Mon Sep 17 00:00:00 2001
+From ecff75fc102a79d044bced419665fd9004622e51 Mon Sep 17 00:00:00 2001
 From: Hemanth <HemanthGamasu999@gmail.com>
 Date: Sat, 26 Dec 2026 03:37:43 +0530
 Subject: [PATCH] luigi: handle factory-reset flag in init-script by wiping
@@ -6,30 +6,58 @@ Subject: [PATCH] luigi: handle factory-reset flag in init-script by wiping
 
 Change-Id: If9c0e03756b430482f1932fbfe712197f0edcb40
 ---
- init-script | 10 ++++++++++
- 1 file changed, 10 insertions(+)
+ init-script | 34 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 34 insertions(+)
 
 diff --git a/init-script b/init-script
-index 68ca96c..79e975c 100755
+index 68ca96c..b3a29f3 100755
 --- a/init-script
 +++ b/init-script
-@@ -173,6 +173,16 @@ mount_stowaways() {
+@@ -173,10 +173,44 @@ mount_stowaways() {
      if [ -e /dev/sailfish/root ]; then
          echo "########################## mounting LVM /dev/sailfish/root"
          if mount -t ext4 /dev/sailfish/root /target; then
-+            if [ -f /target/var/lib/luigi-factory-reset ] || [ -f /target/init_factory_reset ]; then
++            DO_FACTORY_RESET=0
++            if [ -f /target/usr/share/lipstick/devicelock/.clear-device ] \
++               || [ -f /target/var/lib/luigi-factory-reset ] \
++               || [ -f /target/init_factory_reset ]; then
 +                echo "########################## FACTORY RESET requested!"
-+                rm -f /target/var/lib/luigi-factory-reset /target/init_factory_reset
-+                rm -rf /target/var/lib/sailfish-fpd/* /target/data/vendor_de/0/fpdata/*
++                DO_FACTORY_RESET=1
++                rm -f /target/usr/share/lipstick/devicelock/.clear-device \
++                      /target/usr/share/lipstick/devicelock/.clear-device-enable-reboot \
++                      /target/usr/share/lipstick/devicelock/.clear-device-external-media \
++                      /target/usr/share/lipstick/devicelock/.clear-device-full-wipe \
++                      /target/var/lib/luigi-factory-reset \
++                      /target/init_factory_reset
++                rm -f /target/usr/share/lipstick/devicelock/.devicelock.enc \
++                      /target/usr/share/lipstick/devicelock/.devicelock.stime \
++                      /target/usr/share/lipstick/devicelock/.devicelock.time \
++                      /target/usr/share/lipstick/devicelock/.sfa_lock.enc \
++                      /target/usr/share/lipstick/devicelock/.owner.swap \
++                      /target/usr/share/lipstick/devicelock/devicelock_settings.conf \
++                      /target/usr/share/lipstick/devicelock/.devicelock_settings.swap
++                rm -rf /target/usr/share/lipstick/devicelock/sailfish-fpd/* \
++                       /target/var/lib/sailfish-fpd/* \
++                       /target/data/vendor_de/0/fpdata/*
 +                rm -f /target/etc/sailfish-done /target/home/.first-boot-done
-+                if [ -e /dev/sailfish/home ]; then
-+                    /bin/mke2fs -F -b 4096 -L home /dev/sailfish/home || true
-+                fi
 +                sync
 +            fi
              if [ -e /dev/sailfish/home ]; then
                  mkdir -p /target/home
                  mount -t ext4 /dev/sailfish/home /target/home || true
+             fi
++            if [ "$DO_FACTORY_RESET" = "1" ]; then
++                echo "########################## Wiping /target/home for factory reset"
++                for entry in /target/home/* /target/home/.[!.]* /target/home/..?*; do
++                    [ -e "$entry" ] || [ -L "$entry" ] || continue
++                    [ "$(basename "$entry")" = "lost+found" ] && continue
++                    rm -rf "$entry" || true
++                done
++                sync
++            fi
+             mount
+             return 0
+         fi
 -- 
 2.53.0
 
