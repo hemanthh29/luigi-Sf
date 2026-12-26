@@ -25,9 +25,10 @@ Hardware adaptation files, local manifest, and patches for porting **Sailfish OS
 > **Warning:** This wipes all user data (`/dev/sda15`) on the phone. Back up first.
 
 ### Downloads
-- **Release page:** [v5.1.0.11-luigi](https://github.com/hemanthh29/luigi-Sf/releases/tag/v5.1.0.11-luigi)
-- **Boot image:** [SailfishOS-5.1.0.11-Pispala-luigi-boot.img](https://github.com/hemanthh29/luigi-Sf/releases/download/v5.1.0.11-luigi/SailfishOS-5.1.0.11-Pispala-luigi-boot.img) (`48M`)
-- **Userdata image:** [SailfishOS-5.1.0.11-Pispala-luigi-userdata.img](https://github.com/hemanthh29/luigi-Sf/releases/download/v5.1.0.11-luigi/SailfishOS-5.1.0.11-Pispala-luigi-userdata.img) (`1.6G`)
+- **Sailfish OS release:** [v5.1.0.11-luigi](https://github.com/hemanthh29/luigi-Sf/releases/tag/v5.1.0.11-luigi)
+  - [SailfishOS-5.1.0.11-Pispala-luigi-boot.img](https://github.com/hemanthh29/luigi-Sf/releases/download/v5.1.0.11-luigi/SailfishOS-5.1.0.11-Pispala-luigi-boot.img) (`48M`)
+  - [SailfishOS-5.1.0.11-Pispala-luigi-userdata.img](https://github.com/hemanthh29/luigi-Sf/releases/download/v5.1.0.11-luigi/SailfishOS-5.1.0.11-Pispala-luigi-userdata.img) (`1.6G`)
+- **LineageOS 21 base (mirror):** [los21-base](https://github.com/hemanthh29/luigi-Sf/releases/tag/los21-base) (also available on the [LineageOS Build Archive](https://lineage-archive.timschumi.net/))
 
 ### Prerequisites
 - Unlocked bootloader on Realme 10 Pro 5G (`RMX3660` / `luigi`)
@@ -58,3 +59,8 @@ fastboot reboot
 
 ## Known Upstream Limitation
 - Native Sailfish Camera **video recording** fails on Android 14 (LineageOS 21) bases because `droidmedia` uses legacy Camera1 API (`kMetadataBufferTypeANWBuffer` rejected by `c2.qti.avc.encoder`). Preview and still photos work; an Android Camera2 app (e.g. Open Camera) under Waydroid/AppSupport is the current workaround.
+
+## Credits & Disclaimer
+- **LineageOS:** Base Android 14 (`ap2a`) device, kernel, and vendor trees (`lineage-21.0`) for Realme 10 Pro 5G (`luigi`) and the LineageOS Build Archive.
+- **Sailfish OS / HADK & `mer-hybris`:** Built following the official [Hardware Adaptation Development Kit (HADK)](https://hadk.sailfishos.org/) guide using Sailfish OS and `mer-hybris` community tooling.
+- **Disclaimer:** This is an **unofficial** community port provided as-is without warranty. It is not affiliated with, sponsored by, or endorsed by Jolla Oy or Realme.
