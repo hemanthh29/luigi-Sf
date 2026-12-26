@@ -19,7 +19,6 @@ Hardware adaptation files, local manifest, and patches for porting **Sailfish OS
 - `patches/0007-hybris-boot-lvm-factory-reset.patch` — Native **Settings → System → Reset device** (`.clear-device`) handler in `hybris-boot` with in-place devicelock reset and busybox `/home` wipe.
 - `packaging/luigi-kmods.spec` — Packages the 39 matching kernel modules (`5.4.280-qgki-g3c6999c6de88`) as `luigi-kmods` RPM bundled directly into the rootfs.
 - `build-userdata-img.sh` — Builds fastboot-flashable sparse LVM image (`SailfishOS-5.1.0.11-Pispala-luigi-userdata.img`) and matching boot image (`SailfishOS-5.1.0.11-Pispala-luigi-boot.img`).
-- `install-sailfish-luigi.sh` — Legacy automated USB-telnet LVM installer (kept as an alternative to sparse `fastboot` flashing).
 - `env/hadk.env`, `env/mersdkubu.profile` — HADK environment configuration.
 
 ## Quick Install (for users)
