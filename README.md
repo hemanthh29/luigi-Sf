@@ -25,6 +25,11 @@ Hardware adaptation files, local manifest, and patches for porting **Sailfish OS
 ## Quick Install (for users)
 > **Warning:** This wipes all user data (`/dev/sda15`) on the phone. Back up first.
 
+### Downloads
+- **Release page:** [v5.1.0.11-luigi](https://github.com/hemanthh29/luigi-Sf/releases/tag/v5.1.0.11-luigi)
+- **Boot image:** [SailfishOS-5.1.0.11-Pispala-luigi-boot.img](https://github.com/hemanthh29/luigi-Sf/releases/download/v5.1.0.11-luigi/SailfishOS-5.1.0.11-Pispala-luigi-boot.img) (`48M`)
+- **Userdata image:** [SailfishOS-5.1.0.11-Pispala-luigi-userdata.img](https://github.com/hemanthh29/luigi-Sf/releases/download/v5.1.0.11-luigi/SailfishOS-5.1.0.11-Pispala-luigi-userdata.img) (`1.6G`)
+
 ### Prerequisites
 - Unlocked bootloader on Realme 10 Pro 5G (`RMX3660` / `luigi`)
 - **LineageOS 21 (Android 14 `ap2a`)** installed and booted once on the active slot:
