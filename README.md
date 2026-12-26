@@ -33,9 +33,19 @@ Hardware adaptation files, local manifest, and patches for porting **Sailfish OS
 ### Prerequisites
 - Unlocked bootloader on Realme 10 Pro 5G (`RMX3660` / `luigi`)
 - **LineageOS 21 (Android 14 `ap2a`)** installed and booted once on the active slot:
-  1. Flash LineageOS 21 recovery images (`boot.img`, `dtbo.img`, `vendor_boot.img`) in fastboot, then `fastboot reboot recovery`.
+  1. Power off the phone and enter fastboot mode (hold **Volume Up + Volume Down + Power**), then flash the LineageOS 21 recovery images and reboot to recovery:
+     ```bash
+     fastboot flash boot boot.img
+     fastboot flash dtbo dtbo.img
+     fastboot flash vendor_boot vendor_boot.img
+     fastboot reboot recovery
+     ```
   2. In Lineage Recovery 21: **Factory reset → Format data/factory reset** → **Apply update → Apply from ADB**.
-  3. Run `adb -d sideload lineage-21.0-20241228-nightly-luigi-signed.zip` (installs `system`, `vendor`, `boot`, `dtbo`, `vendor_boot`, and `vbmeta` to the inactive slot and switches active slot automatically).
+  3. Run:
+     ```bash
+     adb -d sideload lineage-21.0-20241228-nightly-luigi-signed.zip
+     ```
+     *(Installs `system`, `vendor`, `boot`, `dtbo`, `vendor_boot`, and `vbmeta` to the inactive slot and switches the active slot automatically.)*
   4. Reboot into LineageOS 21 once (welcome screen is enough — this marks the new slot as successful).
   5. Power off and reboot into fastboot mode (hold **Volume Up + Volume Down + Power**).
 
