@@ -3,7 +3,7 @@
 Hardware adaptation files, local manifest, and patches for porting **Sailfish OS 5.1.0.11 (Pispala)** (`hybris-21.0` / LineageOS 21 base, Android 14 `ap2a`) to the **Realme 10 Pro 5G** (`RMX3660` / `RMX3661`, codename `luigi`, Qualcomm SM6375).
 
 ## Repositories
-- [`hemanthh29/luigi-Sf`](https://github.com/hemanthh29/luigi-Sf) — Top-level manifest, environment, and patches.
+- [`hemanthh29/luigi-Sf`](https://github.com/hemanthh29/luigi-Sf) — Top-level manifest, environment, packaging specs, image builder, and patches.
 - [`hemanthh29/droid-config-luigi`](https://github.com/hemanthh29/droid-config-luigi) — Device configs, LVM partition layout, systemd overrides, and sparse overlay.
 - [`hemanthh29/droid-hal-luigi`](https://github.com/hemanthh29/droid-hal-luigi) — HAL RPM packaging spec (`droid-hal-device`).
 - [`hemanthh29/droid-hal-version-luigi`](https://github.com/hemanthh29/droid-hal-version-luigi) — Device adaptation version metadata.
@@ -15,28 +15,44 @@ Hardware adaptation files, local manifest, and patches for porting **Sailfish OS
 - `patches/0003-kernel-sysmon-shutdown-and-i2c-log.patch` — Reduced `sysmon-qmi` shutdown ack timeout (fast power-off/power-on) and demoted `i2c-msm-geni` log spam.
 - `patches/0004-ofono-binder-plugin-1.1.25-gprs-attached.patch` — Fix for `ConnectionManager.Attached` staying `false` on `ofono-binder-plugin 1.1.25`.
 - `patches/0005-hybris-boot-lvm-init-script.patch` — LVM-first boot hook and mountpoints in `hybris-boot`.
+- `patches/0006-kernel-ilitek-dt2w-gesture-crc.patch` — Ignore 4-byte SPI-padded `GESTURE` CRC mismatch on `ilitek7807s` to enable double-tap-to-wake (DT2W).
+- `patches/0007-hybris-boot-lvm-factory-reset.patch` — Native **Settings → System → Reset device** (`.clear-device`) handler in `hybris-boot` with in-place devicelock reset and busybox `/home` wipe.
+- `packaging/luigi-kmods.spec` — Packages the 39 matching kernel modules (`5.4.280-qgki-g3c6999c6de88`) as `luigi-kmods` RPM bundled directly into the rootfs.
+- `build-userdata-img.sh` — Builds fastboot-flashable sparse LVM image (`SailfishOS-5.1.0.11-Pispala-luigi-userdata.img`) and matching boot image (`SailfishOS-5.1.0.11-Pispala-luigi-boot.img`).
+- `install-sailfish-luigi.sh` — Legacy automated USB-telnet LVM installer (kept as an alternative to sparse `fastboot` flashing).
 - `env/hadk.env`, `env/mersdkubu.profile` — HADK environment configuration.
+
+## Quick Install (for users)
+> **Warning:** This wipes all user data (`/dev/sda15`) on the phone. Back up first.
+
+### Prerequisites
+- Unlocked bootloader on Realme 10 Pro 5G (`RMX3660` / `luigi`)
+- **LineageOS 21 (Android 14 `ap2a`)** installed and booted once on the active slot:
+  1. Flash LineageOS 21 recovery images (`boot.img`, `dtbo.img`, `vendor_boot.img`) in fastboot, then `fastboot reboot recovery`.
+  2. In Lineage Recovery 21: **Factory reset → Format data/factory reset** → **Apply update → Apply from ADB**.
+  3. Run `adb -d sideload lineage-21.0-20241228-nightly-luigi-signed.zip` (installs `system`, `vendor`, `boot`, `dtbo`, `vendor_boot`, and `vbmeta` to the inactive slot and switches active slot automatically).
+  4. Reboot into LineageOS 21 once.
+
+### Flash Sailfish OS 5.1.0.11 (Pispala)
+Reboot to fastboot and flash the two release images:
+```bash
+fastboot flash boot SailfishOS-5.1.0.11-Pispala-luigi-boot.img
+fastboot flash userdata SailfishOS-5.1.0.11-Pispala-luigi-userdata.img
+fastboot reboot
+```
+- No extra scripts, `sudo`, telnet, or separate `kmods.tar` required — all 39 kernel modules are bundled inside the rootfs via `luigi-kmods`.
+- On first boot, `luigi-expand-home.service` automatically expands `/dev/sailfish/home` from `256M` to fill all available storage (`~95G` usable on 128 GB models).
 
 ## Current Progress
 - [x] Sailfish Platform SDK (`5.1.0.11`) & Ubuntu Focal HA build chroot
 - [x] `hybris-21.0` + `luigi` source sync & `hybris-patches`
-- [x] `hybris-boot` mountpoint mapping, LVM boot hook & kernel defconfig (`NO_KERNEL_ERRORS`)
-- [x] `hybris-hal`, `droidmedia`, `hybris-boot.img`, `hybris-recovery.img`
-- [x] Sailfish OS build target & Droid HAL/config RPM packaging
-- [x] Dedicated LVM root/home (`4G` / `99.6G`) install & boot (`0` failed systemd units)
-- [x] Rootfs image (`mic`, `sfe-luigi-5.1.0.11.tar.bz2`, `518M`)
-- [x] Core bringup verified: 4G LTE / 5G NR data, calls, SMS, IMS, Goodix `G_3956` fingerprint, WiFi, Bluetooth, USB mode switching, video playback (`gstdroidcodec.conf` + `luigi-c2-restart.service`), Camera preview & photos, CSD 5G menu, fast boot/shutdown (3–6s)
+- [x] `hybris-boot` mountpoint mapping, LVM boot hook, native factory-reset hook & kernel defconfig (`NO_KERNEL_ERRORS`)
+- [x] `hybris-hal`, `droidmedia`, `hybris-boot.img`
+- [x] Sailfish OS build target, Droid HAL/config RPM packaging & `luigi-kmods` RPM
+- [x] Fastboot-flashable sparse release images verified end-to-end (`SailfishOS-5.1.0.11-Pispala-luigi-boot.img` + `SailfishOS-5.1.0.11-Pispala-luigi-userdata.img`, `0` failed systemd units)
+- [x] Core bringup verified: 4G LTE / 5G NR data, calls, SMS, IMS, in-call earpiece volume (`luigi-call-volume.service`, 15% minimum floor), DT2W + **Settings → Gestures** toggle, display blank timer fix, Goodix `G_3956` fingerprint, Wi-Fi, Bluetooth, USB mode switching, video playback (`gstdroidcodec.conf` + `luigi-c2-restart.service`), Camera preview & photos, flashlight/torch, CSD 5G menu, native **Reset device**, auto-expanded `/home`, fast boot/shutdown
 - [x] Local USB OTA repo test verified (`ssu` + `zypper`)
 - [ ] Public OTA hosting via Sailfish OBS (`build.sailfishos.org` account pending approval)
 
 ## Known Upstream Limitation
 - Native Sailfish Camera **video recording** fails on Android 14 (LineageOS 21) bases because `droidmedia` uses legacy Camera1 API (`kMetadataBufferTypeANWBuffer` rejected by `c2.qti.avc.encoder`). Preview and still photos work; an Android Camera2 app (e.g. Open Camera) under Waydroid/AppSupport is the current workaround.
-
-## Quick Install (for users)
-1. Unlock the bootloader and flash a matching **LineageOS 21 (Android 14 `ap2a`)** base (required if coming from a newer Android version such as LineageOS 24).
-2. Flash `hybris-boot.img` to the active boot slot (`fastboot flash boot_b hybris-boot.img && fastboot reboot`).
-3. Boot into `hybris-boot`'s pre-`switch_root` debug shell over USB (`192.168.2.15:23`), then run:
-   ```bash
-   ./install-sailfish-luigi.sh sfe-luigi-5.1.0.11.tar.bz2 [kmods_5.4.280-qgki-g3c6999c6de88.tar]
-   ```
-   The script handles LVM partitioning (`/dev/sda15` → `sailfish` VG with `4G` `root` and remaining `home`), formatting, streaming/extracting the rootfs (and optional kernel modules), cleanup, and reboot automatically.
