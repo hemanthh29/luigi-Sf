@@ -1,4 +1,4 @@
-# Sailfish OS Port for Realme 10 Pro 5G (`luigi`)
+# Unofficial Sailfish OS Port for Realme 10 Pro 5G (`luigi`)
 
 Hardware adaptation files, local manifest, and patches for porting **Sailfish OS 5.1.0.11 (Pispala)** (`hybris-21.0` / LineageOS 21 base, Android 14 `ap2a`) to the **Realme 10 Pro 5G** (`RMX3660` / `RMX3661`, codename `luigi`, Qualcomm SM6375).
 
