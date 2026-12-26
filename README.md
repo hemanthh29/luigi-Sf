@@ -40,8 +40,6 @@ fastboot flash boot SailfishOS-5.1.0.11-Pispala-luigi-boot.img
 fastboot flash userdata SailfishOS-5.1.0.11-Pispala-luigi-userdata.img
 fastboot reboot
 ```
-- No extra scripts, `sudo`, telnet, or separate `kmods.tar` required — all 39 kernel modules are bundled inside the rootfs via `luigi-kmods`.
-- On first boot, `luigi-expand-home.service` automatically expands `/dev/sailfish/home` from `256M` to fill all available storage (`~95G` usable on 128 GB models).
 
 ## Current Progress
 - [x] Sailfish Platform SDK (`5.1.0.11`) & Ubuntu Focal HA build chroot
