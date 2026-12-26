@@ -61,6 +61,6 @@ fastboot reboot
 - Native Sailfish Camera **video recording** fails on Android 14 (LineageOS 21) bases because `droidmedia` uses legacy Camera1 API (`kMetadataBufferTypeANWBuffer` rejected by `c2.qti.avc.encoder`). Preview and still photos work; an Android Camera2 app (e.g. Open Camera) under Waydroid/AppSupport is the current workaround.
 
 ## Credits & Disclaimer
-- **LineageOS:** Base Android 14 (`ap2a`) device, kernel, and vendor trees (`lineage-21.0`) for Realme 10 Pro 5G (`luigi`) and the LineageOS Build Archive.
+- **LineageOS & `Vivekachooz`:** Official [LineageOS for `luigi`](https://wiki.lineageos.org/devices/luigi/) maintainer (`Vivekachooz`) and the LineageOS team for the Android 14 (`ap2a`) device, kernel, and vendor trees (`lineage-21.0`).
 - **Sailfish OS / HADK & `mer-hybris`:** Built following the official [Hardware Adaptation Development Kit (HADK)](https://hadk.sailfishos.org/) guide using Sailfish OS and `mer-hybris` community tooling.
 - **Disclaimer:** This is an **unofficial** community port provided as-is without warranty. It is not affiliated with, sponsored by, or endorsed by Jolla Oy or Realme.
