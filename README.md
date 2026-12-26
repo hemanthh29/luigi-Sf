@@ -36,7 +36,8 @@ Hardware adaptation files, local manifest, and patches for porting **Sailfish OS
   1. Flash LineageOS 21 recovery images (`boot.img`, `dtbo.img`, `vendor_boot.img`) in fastboot, then `fastboot reboot recovery`.
   2. In Lineage Recovery 21: **Factory reset → Format data/factory reset** → **Apply update → Apply from ADB**.
   3. Run `adb -d sideload lineage-21.0-20241228-nightly-luigi-signed.zip` (installs `system`, `vendor`, `boot`, `dtbo`, `vendor_boot`, and `vbmeta` to the inactive slot and switches active slot automatically).
-  4. Reboot into LineageOS 21 once.
+  4. Reboot into LineageOS 21 once (welcome screen is enough — this marks the new slot as successful).
+  5. Power off and reboot into fastboot mode (hold **Volume Down + Power**).
 
 ### Flash Sailfish OS 5.1.0.11 (Pispala)
 Reboot to fastboot and flash the two release images:
