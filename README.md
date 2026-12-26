@@ -50,7 +50,7 @@ Hardware adaptation files, local manifest, and patches for porting **Sailfish OS
   5. Power off and reboot into fastboot mode (hold **Volume Up + Volume Down + Power**).
 
 ### Flash Sailfish OS 5.1.0.11 (Pispala)
-Reboot to fastboot and flash the two release images:
+After rebooting into fastboot, flash the two release images:
 ```bash
 fastboot flash boot SailfishOS-5.1.0.11-Pispala-luigi-boot.img
 fastboot flash userdata SailfishOS-5.1.0.11-Pispala-luigi-userdata.img
